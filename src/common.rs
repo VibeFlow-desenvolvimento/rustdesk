@@ -2516,6 +2516,8 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // Vibeflow fork: no spaces, the name is used unquoted in `sc` / `taskkill` commands.
+    *config::APP_NAME.write().unwrap() = "VibeflowDesk".to_owned();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
