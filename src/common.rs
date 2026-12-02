@@ -2515,9 +2515,22 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
-pub fn load_custom_client() {
-    // Vibeflow fork: no spaces, the name is used unquoted in `sc` / `taskkill` commands.
+fn load_vibeflow_defaults() {
+    // No spaces: the name is used unquoted in `sc` / `taskkill` commands.
     *config::APP_NAME.write().unwrap() = "VibeflowDesk".to_owned();
+    // Defaults, not overrides, so the server can still be changed in the settings.
+    let mut settings = config::DEFAULT_SETTINGS.write().unwrap();
+    for (k, v) in [
+        ("custom-rendezvous-server", "163.176.184.237"),
+        ("relay-server", "163.176.184.237"),
+        ("key", "Mu+DGsBkCqZ6stVZVbfDuT2672ywpyUYJxH5OfkMnoQ="),
+    ] {
+        settings.insert(k.to_owned(), v.to_owned());
+    }
+}
+
+pub fn load_custom_client() {
+    load_vibeflow_defaults();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
